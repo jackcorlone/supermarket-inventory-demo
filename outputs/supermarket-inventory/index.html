@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>超市进销存管理系统</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="login-screen" id="loginScreen">
+      <section class="login-panel">
+        <div class="brand-mark">进销存</div>
+        <h1>超市进销存管理系统</h1>
+        <p>登录后进入商品、销售、库存和账户管理工作台。</p>
+
+        <form id="loginForm" class="login-form">
+          <label>
+            账号
+            <input id="username" name="username" autocomplete="username" value="admin" />
+          </label>
+          <label>
+            密码
+            <input id="password" name="password" type="password" autocomplete="current-password" value="admin123" />
+          </label>
+          <button type="submit">登录系统</button>
+          <div class="login-error" id="loginError" role="alert"></div>
+        </form>
+
+        <div class="demo-users">
+          <span>演示账号</span>
+          <button type="button" data-fill-user="admin">管理员</button>
+          <button type="button" data-fill-user="cashier">普通用户</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="app-shell hidden" id="appShell">
+      <aside class="sidebar">
+        <div class="app-title">
+          <span class="store-icon">超市</span>
+          <div>
+            <strong>XX超市</strong>
+            <small>进销存工作台</small>
+          </div>
+        </div>
+        <div class="menu-label">主菜单</div>
+        <nav class="nav-list" id="navList">
+          <button class="active" data-view="dashboard"><span>⌂</span>功能首页</button>
+          <button data-view="products"><span>□</span>商品管理</button>
+          <button data-view="sales"><span>¥</span>销售开单</button>
+          <button data-view="inventory" data-admin-only><span>▦</span>库存管理</button>
+          <button data-view="purchase" data-admin-only><span>+</span>采购管理</button>
+          <button data-view="users" data-admin-only><span>◎</span>权限管理</button>
+        </nav>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <h2 id="viewTitle">功能首页</h2>
+            <p id="viewSubtitle">查看今日经营概况和常用入口。</p>
+          </div>
+          <div class="top-actions">
+            <button type="button" class="icon-btn" id="homeBtn" aria-label="返回首页" title="返回首页">⌂</button>
+            <button type="button" class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">⚙</button>
+            <div class="account-chip">
+              <span>欢迎</span>
+              <span id="roleBadge">管理员</span>
+              <strong id="currentUser">admin</strong>
+            </div>
+            <button type="button" class="logout-btn" id="logoutBtn">退出登录</button>
+          </div>
+        </header>
+        <div class="global-alert hidden" id="globalStockNotice"></div>
+
+        <section class="view active" id="dashboardView">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>今日销售额</span>
+              <strong>¥ 8,426</strong>
+              <small>较昨日 +12%</small>
+            </article>
+            <article class="metric">
+              <span>今日订单</span>
+              <strong>126</strong>
+              <small>客单价 ¥66.87</small>
+            </article>
+            <article class="metric">
+              <span>库存预警</span>
+              <strong id="alertCount">0</strong>
+              <small>低于 20% 库存</small>
+            </article>
+            <article class="metric">
+              <span>在售商品</span>
+              <strong id="productCountMetric">0</strong>
+              <small id="categoryCountMetric">0 个分类</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel sales-trend-panel">
+              <div class="panel-head">
+                <h3>销量趋势</h3>
+                <span class="panel-note">近 7 日</span>
+              </div>
+              <svg class="sales-chart" viewBox="0 0 620 220" role="img" aria-label="近七日销量曲线图">
+                <polyline class="chart-grid" points="30,40 590,40" />
+                <polyline class="chart-grid" points="30,95 590,95" />
+                <polyline class="chart-grid" points="30,150 590,150" />
+                <polyline class="chart-axis" points="30,20 30,180 600,180" />
+                <polyline class="chart-area" points="30,152 123,138 216,118 310,132 403,86 496,72 590,48 590,180 30,180" />
+                <polyline class="chart-line" points="30,152 123,138 216,118 310,132 403,86 496,72 590,48" />
+                <g class="chart-points">
+                  <circle cx="30" cy="152" r="5" />
+                  <circle cx="123" cy="138" r="5" />
+                  <circle cx="216" cy="118" r="5" />
+                  <circle cx="310" cy="132" r="5" />
+                  <circle cx="403" cy="86" r="5" />
+                  <circle cx="496" cy="72" r="5" />
+                  <circle cx="590" cy="48" r="5" />
+                </g>
+                <g class="chart-labels">
+                  <text x="30" y="206">周五</text>
+                  <text x="123" y="206">周六</text>
+                  <text x="216" y="206">周日</text>
+                  <text x="310" y="206">周一</text>
+                  <text x="403" y="206">周二</text>
+                  <text x="496" y="206">周三</text>
+                  <text x="590" y="206">今日</text>
+                </g>
+              </svg>
+            </section>
+            <section class="panel alert-panel">
+              <div class="panel-head">
+                <h3>库存告警</h3>
+                <span class="panel-note">普通用户和管理员可见</span>
+              </div>
+              <div class="alert-list" id="alertList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>常用功能</h3>
+              </div>
+              <div class="quick-actions">
+                <button data-jump="products" data-admin-action>新增商品</button>
+                <button data-jump="sales">销售开单</button>
+                <button data-jump="products" data-staff-action>查看商品</button>
+                <button type="button" id="quickReportBtn" data-staff-action>上报库存问题</button>
+                <button data-jump="inventory" data-admin-action>库存盘点</button>
+                <button data-jump="purchase" data-admin-action>采购管理</button>
+                <button data-jump="users" data-admin-action>账户权限</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>近期动态</h3>
+              </div>
+              <ul class="activity-list">
+                <li><span>09:12</span> 收银员 cashier 完成订单 S20260702018</li>
+                <li><span>10:05</span> 牛奶入库 60 箱</li>
+                <li><span>11:24</span> 可乐库存低于安全线</li>
+                <li><span>14:10</span> 管理员调整用户 stocker 权限</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="ordersView">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>今日订单</h3>
+              <span class="panel-note">收银完成后自动生成</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>收银员</th>
+                    <th>商品明细</th>
+                    <th>金额</th>
+                    <th>时间</th>
+                  </tr>
+                </thead>
+                <tbody id="orderRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="productsView">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>商品列表</h3>
+              <button type="button" id="addProductBtn" data-admin-action>新增商品</button>
+            </div>
+            <div class="filter-bar">
+              <label>
+                搜索商品
+                <input id="productSearch" placeholder="名称 / 品牌 / 编号 / 条码" />
+              </label>
+              <label>
+                分类
+                <select id="categoryFilter"></select>
+              </label>
+              <label>
+                品牌
+                <select id="brandFilter"></select>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>编码</th>
+                    <th>统一编号</th>
+                    <th>条码</th>
+                    <th>商品名称</th>
+                    <th>品牌</th>
+                    <th>分类</th>
+                    <th>供应商</th>
+                    <th>进价</th>
+                    <th>售价</th>
+                    <th>库存</th>
+                    <th>库存上限</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="productRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="productSummary">共 0 个商品</span>
+              <div>
+                <button type="button" class="secondary-btn" id="prevProductPage">上一页</button>
+                <span id="productPageInfo">第 1 页</span>
+                <button type="button" class="secondary-btn" id="nextProductPage">下一页</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="salesView">
+          <div class="sales-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>销售开单</h3>
+              </div>
+              <div class="sales-form">
+                <label>
+                  选择商品
+                  <select id="saleProduct"></select>
+                </label>
+                <label>
+                  数量
+                  <input id="saleQuantity" type="number" min="1" value="1" />
+                </label>
+                <button type="button" id="addSaleItem">加入订单</button>
+                <div class="form-error hidden" id="saleError"></div>
+                <button type="button" class="secondary-btn hidden" id="reportStockBtn">上报库存问题</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>商品</th>
+                      <th>数量</th>
+                      <th>单价</th>
+                      <th>小计</th>
+                    </tr>
+                  </thead>
+                  <tbody id="saleRows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="checkout-panel">
+              <span>应收金额</span>
+              <strong id="saleTotal">¥ 0.00</strong>
+              <button type="button" id="checkoutBtn">完成收款</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="inventoryView">
+          <div class="toast hidden" id="stockToast"></div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>库存状态</h3>
+              <button type="button" id="stockInBtn">模拟入库</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>商品</th>
+                    <th>当前库存</th>
+                    <th>库存上限</th>
+                    <th>剩余比例</th>
+                    <th>货架位置</th>
+                    <th>库存状态</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="purchaseView">
+          <div class="purchase-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>采购申请</h3>
+                <span class="panel-note">按供应商和数量估算采购价</span>
+              </div>
+              <div class="sales-form">
+                <label>
+                  供应商
+                  <select id="supplierSelect"></select>
+                </label>
+                <label>
+                  采购商品
+                  <select id="purchaseProduct"></select>
+                </label>
+                <label>
+                  采购数量
+                  <input id="purchaseQuantity" type="number" min="1" value="20" />
+                </label>
+                <button type="button" id="createPurchaseBtn">生成采购单</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>合作商分类</h3>
+              </div>
+              <div class="supplier-list" id="supplierList"></div>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>采购单记录</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>采购单号</th>
+                    <th>供应商</th>
+                    <th>商品</th>
+                    <th>数量</th>
+                    <th>预估单价</th>
+                    <th>预估金额</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="purchaseRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="usersView">
+          <div class="metric-grid compact">
+            <article class="metric">
+              <span>账户总数</span>
+              <strong id="accountCount">0</strong>
+              <small>含管理员和普通用户</small>
+            </article>
+            <article class="metric">
+              <span>今日登录</span>
+              <strong>3</strong>
+              <small>最近一次见下表</small>
+            </article>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>账户与权限</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>账号</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>权限</th>
+                    <th>最近登录时间</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="userRows"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>库存上报审批</h3>
+              <span class="panel-note">普通用户上报后由管理员审批并移交仓库</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>申请单号</th>
+                    <th>上报人</th>
+                    <th>商品</th>
+                    <th>当前库存</th>
+                    <th>原因</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="reportRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
